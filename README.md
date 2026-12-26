@@ -6,14 +6,14 @@ This project splits that gap into its causes and tests what closes it.
 
 ## What I found
 
-**1. Estimation noise is about half of it.** With one year of history and up to 49 industries:
+**1. Estimation noise is the largest single cause, about half of the total on a log scale.** With one year of history and 40 to 49 industries:
 
 | Cause | Multiplies the variance by | 95% range |
 |---|---|---|
-| Estimation noise: 49 industries, only 252 days | 1.50 | 1.50 to 1.51 |
+| Estimation noise: many industries, only 252 days | 1.50 | exact formula |
 | Large moves | 1.14 | 1.12 to 1.16 |
-| Relationships between industries change | 1.17 | 1.13 to 1.22 |
-| Overall volatility changes | 1.09 | 0.99 to 1.21 |
+| Relationships between industries change | 1.15 | 1.10 to 1.19 |
+| Overall volatility changes | 1.12 | 1.01 to 1.24 |
 | **All together** | **2.19** | 1.98 to 2.44 |
 
 ![The gap, cause by cause](figures/split.png)
@@ -22,18 +22,19 @@ This project splits that gap into its causes and tests what closes it.
 
 ![The gap against length of history](figures/history.png)
 
-**3. Better estimators help a little, and a simple correction helps a lot.** Shrinking the covariance matrix brings the gap from 2.18 down to about 1.75. Multiplying the forecast by the average gap seen so far, using past months only, brings it to between 1.0 and 1.1 for the sample and shrinkage estimators.
+**3. Shrinking the covariance matrix narrows the gap, from 2.18 to about 1.75.** Two other popular choices, eigenvalue clipping and giving recent days more weight, made it wider. Multiplying the forecast by the average gap seen so far, using past months only, closes it on average: 1.00 for the sample estimator (0.91 to 1.13).
 
 ![Honesty of each estimator](figures/honesty.png)
 
-**4. Shrinkage also gives a slightly safer portfolio.** This was the comparison fixed in advance. After trading costs, nonlinear shrinkage had 7% less variance than the sample estimator over 1927 to 2026 (95% range 6% to 8%), and 6% less from 2001 (2% to 10%). In volatility that is small: 9.7% a year against 10.1%.
+**4. Shrinkage also gives a slightly safer portfolio.** This was the comparison fixed in advance. After trading costs, nonlinear shrinkage had 7% less variance than the sample estimator over 1927 to 2026 (95% range 6% to 8%). Part of that comes from charging each month's cost on one day. Without costs it is 5% (4% to 6%). In volatility the difference is small: 9.7% a year against 10.1%.
 
 ## What to be careful about
 
-- **An honest average is not an honest month.** The correction is right over many months. In February 2020 the realised variance was 108 times the forecast, and no version saw it coming. The typical (median) month is 1.5 times the forecast.
-- **Since 2001 the corrected forecast is less certain:** 1.15, with a range of 0.85 to 1.56.
+- **Right on average is not right each month.** A few very bad months carry much of the gap. The typical (median) month is 1.5 times the forecast, not 2.2. So after the correction the forecast is too high in 72% of months, and far too low in the worst ones.
+- **One month stands out.** In the 21 trading days from 19 February 2020 the realised variance was 108 times the forecast. Without that month the total is 2.10 instead of 2.19.
+- **Since 2001 the corrected forecast is less certain:** 1.08, with a range of 0.82 to 1.47.
 - **The split depends on its definition.** Days are shuffled inside each 273-day window to remove changes over time. A calm spell followed by a wild one inside the window then counts as "large moves", not as change. The order of the steps matters too ([design](docs/design.md)).
-- **Industry portfolios cannot be bought directly,** and the portfolios here hold short positions of more than 100%. This is a study of risk forecasts, not a trading strategy, and it says nothing about future returns.
+- **Industry portfolios cannot be bought directly,** and the portfolios here hold large short positions, about 114% of the capital for the sample estimator. Fees for borrowing them are not counted. This is a study of risk forecasts, not a trading strategy, and it says nothing about future returns.
 - **Trading costs after 1991 are my assumption.** Results at zero and double cost are in `results/variance_tests.csv`. The conclusion in point 4 holds at all three.
 
 ## How it works
@@ -45,11 +46,13 @@ Every 21 trading days: estimate the covariance from the last 252 days, take the 
 3. real order, with the overall volatility of the holding month matched to the forecast window,
 4. real order, untouched.
 
-The design was [written down first](docs/design.md). As a check, the code gives nearly the same gaps as [Rice (2026)](https://arxiv.org/abs/2611.30998) on the same industries from 1990: 2.02 against his 2.06 for 250 days, and 1.63 against 1.63 for 500.
+Matching the volatility in step 3 divides by a noisy number, which by itself moves the score. The same step on shuffled days shows by how much, and that is divided out.
+
+The design was [written down first](docs/design.md). As a check, the code gives nearly the same gaps as [Rice (2026)](https://arxiv.org/abs/2611.30998) on the same industries from 1990: 2.02 against his 2.06 for 250 days, and 1.63 against 1.63 for 500. He divides the average realised variance by the average forecast. My score, the average of the monthly ratios, is higher there: 2.16 and 1.77.
 
 ## Run it
 
-You need [uv](https://docs.astral.sh/uv/). The data download is 4 MB and the whole run takes about 4 minutes.
+You need [uv](https://docs.astral.sh/uv/). The data download is 4 MB and the whole run takes about 6 minutes.
 
 ```
 git clone https://github.com/abhinav343/risk-gap
@@ -66,7 +69,7 @@ uv run python scripts/figures.py
 | Walk-forward test, costs, variance test | `src/risk_gap/backtest.py` |
 | Every number above | `results/` |
 
-The tests check the exact formula against simulation, that each cause measures 1 when it is absent, that nothing looks ahead, and that the shrinkage code agrees with scikit-learn.
+The tests check the exact formula against simulation, that each cause measures 1 when it is absent, that forecasts and weights use only the past, and that the shrinkage code agrees with scikit-learn.
 
 ## Earlier work
 

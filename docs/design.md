@@ -44,3 +44,10 @@ Estimators: sample, Ledoit-Wolf linear shrinkage, Ledoit-Wolf 2020 nonlinear shr
 **Trading costs** per unit traded, one way: 0.85% before 1953, 1.10% to 1975, falling in a line to 0.50% in 1991 and 0.25% in 2000, then 0.05%. The figures up to 1991 follow [Jones 2002](https://business.columbia.edu/sites/default/files-efs/pubfiles/4048/A%20century%20of%20Market%20Liquidity%20and%20Trading%20Costs.pdf). The later ones are assumptions. Results are also shown at zero and double cost.
 
 This is a study of risk forecasts. It is not a trading strategy and says nothing about future returns.
+
+## Changes made after seeing results
+
+Recorded 27 December 2026, after an independent review of the code.
+
+1. **Step 3 was biased and has been corrected.** Matching the holding month's volatility divides by a noisy estimate, so the step did not give exactly 1 when nothing changed. The effect was small for 21 days and large for 5. The same rescaling is now applied to the shuffled windows and divided out. "Changing relationships" went from 1.17 to 1.15 and "changing volatility" from 1.09 to 1.12. The total did not change. A test with assets that move together now covers this.
+2. **The results since 2001 now use the full history before them.** They first came from a separate run that started in 2000. The corrected forecast went from 1.15 to 1.08.

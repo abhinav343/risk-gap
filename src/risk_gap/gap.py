@@ -31,6 +31,11 @@ def ratio(est, hold):
     return np.mean((hold @ w) ** 2) / v
 
 
+def match_volatility(a, b):
+    """The holding days, rescaled so the average asset variance equals that of the estimation window."""
+    return b * np.sqrt(np.mean(a.var(0, ddof=1)) / np.mean(b**2))
+
+
 def split(r: pd.DataFrame, T=252, H=21, shuffles=200, seed=0) -> pd.DataFrame:
     """One row per holding month: the score at each step of docs/design.md."""
     X, rng, rows = r.to_numpy(), np.random.default_rng(seed), []
@@ -39,20 +44,29 @@ def split(r: pd.DataFrame, T=252, H=21, shuffles=200, seed=0) -> pd.DataFrame:
             raise ValueError("more industries than days")
         x = X[t - T : t + H][:, cols]
         a, b = x[:T], x[T:]
-        sh = 0.0
+        sh = sm = 0.0
         for _ in range(shuffles):
             y = x[rng.permutation(T + H)]
             sh += ratio(y[:T], y[T:]) / shuffles
-        scale = np.sqrt(np.mean(a.var(0, ddof=1)) / np.mean(np.mean(b**2, 0)))
-        rows.append((r.index[t], len(cols), theory(len(cols), T), sh, ratio(a, b * scale), ratio(a, b), scale**-2))
-    return pd.DataFrame(rows, columns=["date", "n", "theory", "shuffled", "same_volatility", "real", "volatility_change"]).set_index("date")
+            # Rescaling divides by a noisy number, which by itself moves the score. The shuffled days
+            # show by how much, because in them volatility does not change.
+            sm += ratio(y[:T], match_volatility(y[:T], y[T:])) / shuffles
+        rows.append((r.index[t], len(cols), theory(len(cols), T), sh, sm, ratio(a, match_volatility(a, b)), ratio(a, b)))
+    return pd.DataFrame(rows, columns=["date", "n", *STEPS]).set_index("date")
+
+
+STEPS = ["theory", "shuffled", "shuffled_matched", "real_matched", "real"]
+PARTS = ["estimation noise", "large moves", "changing relationships", "changing volatility", "total"]
+
+
+def parts(m):
+    """[..., step] averages -> [..., part] factors."""
+    t, sh, sm, rm, re = np.moveaxis(np.asarray(m, float), -1, 0)
+    return np.stack([t, sh / t, rm / sm, (re / sh) / (rm / sm), re], -1)
 
 
 def factors(s: pd.DataFrame) -> pd.Series:
-    m = s[["theory", "shuffled", "same_volatility", "real"]].mean()
-    return pd.Series({"estimation noise": m.theory, "large moves": m.shuffled / m.theory,
-                      "changing relationships": m.same_volatility / m.shuffled,
-                      "changing volatility": m.real / m.same_volatility, "total": m.real})
+    return pd.Series(parts(s[STEPS].mean()), PARTS)
 
 
 def block_bootstrap(n, block, reps, rng):

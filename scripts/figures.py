@@ -70,7 +70,7 @@ def honesty():
     ax.grid(axis="y", visible=False)
     ax.set_xlabel("Realised variance ÷ forecast variance, with 95% range")
     ax.legend(loc="upper center", bbox_to_anchor=(0.45, -0.17), ncol=2)
-    ax.set_title("Better estimators help a little. Learning from the past fixes most of it")
+    ax.set_title("Shrinkage narrows the gap. Scaling by the past closes it, on average")
     fig.savefig(FIG / "honesty.png")
 
 

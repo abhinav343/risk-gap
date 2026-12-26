@@ -14,9 +14,7 @@ OUT = data.ROOT / "results"
 def interval(s, reps=2000, block=12):
     """95% intervals for the factors, resampling blocks of a year of months."""
     ix = gap.block_bootstrap(len(s), block, reps, np.random.default_rng(0))
-    m = s[["theory", "shuffled", "same_volatility", "real"]].to_numpy()[ix].mean(1)
-    f = np.column_stack([m[:, 0], m[:, 1] / m[:, 0], m[:, 2] / m[:, 1], m[:, 3] / m[:, 2], m[:, 3]])
-    return np.percentile(f, [2.5, 97.5], axis=0)
+    return np.percentile(gap.parts(s[gap.STEPS].to_numpy()[ix].mean(1)), [2.5, 97.5], axis=0)
 
 
 def mean_interval(x, reps=2000, block=12):
@@ -65,33 +63,35 @@ def main():
     # how much rests on a few months
     top = main_split.real.sort_values(ascending=False)
     pd.DataFrame({"median_ratio": [main_split.real.median()], "share_of_months_above_1": [(main_split.real > 1).mean()],
-                  "average_without_worst_12": [top.iloc[12:].mean()], "worst_month": [str(top.index[0].date())], "worst": [top.iloc[0]]}
+                  "average_without_worst": [top.iloc[1:].mean()], "average_without_worst_12": [top.iloc[12:].mean()], "worst_month": [str(top.index[0].date())], "worst": [top.iloc[0]]}
                  ).to_csv(OUT / "split_robustness.csv", index=False)
 
-    # 2. estimators, honesty and cost
+    # 2. estimators, honesty and cost. Always walk forward over the whole history; eras only select dates.
     rows, tests, honest = [], [], []
-    for era, q in (("1927-2026", r), ("2001-2026", r["2000":])):
-        daily, infos = {}, {}
+    daily, infos, fixed = {}, {}, {}
+    for name in [*ESTIMATORS, "Equal weight"]:
         for mult in (0.0, 1.0, 2.0):
-            for name in [*ESTIMATORS, "Equal weight"]:
-                x, info = backtest.run(q, name, cost_multiple=mult)
-                daily[name, mult], infos[name] = x, info
-                ratio = info.realised / info.predicted
-                rows.append((era, name, mult, x.std() * np.sqrt(252), ratio.mean(), info.turnover.iloc[1:].mean(), info.gross.mean()))
-        for name in ESTIMATORS:  # forecast corrected with the past only
-            fixed = backtest.honest_forecast(infos[name])
-            info = infos[name].loc[fixed.index]
-            honest.append((era, name, "as is", *mean_interval(info.realised / info.predicted), len(fixed)))
-            honest.append((era, name, "corrected with the past", *mean_interval(info.realised / fixed), len(fixed)))
-        for name in [*list(ESTIMATORS)[1:], "Equal weight"]:
+            daily[name, mult], infos[name] = backtest.run(r, name, cost_multiple=mult)
+        fixed[name] = backtest.honest_forecast(infos[name])
+    for era, start in (("1927-2026", "1926"), ("2001-2026", "2001")):
+        for name, info in infos.items():
+            i = info.loc[start:]
             for mult in (0.0, 1.0, 2.0):
-                d, lo, hi, p = backtest.variance_test(daily[name, mult].to_numpy(), daily["Sample", mult].to_numpy())
-                tests.append((era, name, mult, np.exp(d), np.exp(lo), np.exp(hi), p))
+                x = daily[name, mult].loc[start:]
+                rows.append((era, name, mult, x.std() * np.sqrt(252), (i.realised / i.predicted).mean(), i.turnover.iloc[1:].mean(), i.gross.mean()))
+                if name != "Sample":
+                    d, lo, hi, p = backtest.variance_test(x.to_numpy(), daily["Sample", mult].loc[start:].to_numpy())
+                    tests.append((era, name, mult, np.exp(d), np.exp(lo), np.exp(hi), p))
+            if name in ESTIMATORS:
+                f = fixed[name].loc[start:]
+                i = info.loc[f.index]
+                for label, q in (("as is", i.realised / i.predicted), ("corrected with the past", i.realised / f)):
+                    honest.append((era, name, label, *mean_interval(q), q.median(), (q > 1).mean(), len(f)))
     e = pd.DataFrame(rows, columns=["era", "estimator", "cost", "volatility", "honesty", "turnover", "gross"])
     e.to_csv(OUT / "estimators.csv", index=False)
     v = pd.DataFrame(tests, columns=["era", "estimator", "cost", "variance_vs_sample", "low", "high", "p"])
     v.to_csv(OUT / "variance_tests.csv", index=False)
-    h = pd.DataFrame(honest, columns=["era", "estimator", "forecast", "honesty", "low", "high", "months"])
+    h = pd.DataFrame(honest, columns=["era", "estimator", "forecast", "honesty", "low", "high", "median_month", "share_above_1", "months"])
     h.to_csv(OUT / "honesty.csv", index=False)
     print(h.round(2).to_string())
     print(e.round(3).to_string()), print(v.round(4).to_string())

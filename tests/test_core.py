@@ -26,13 +26,23 @@ def test_split_gives_one_for_every_cause_that_is_absent():
     assert f["changing volatility"] == pytest.approx(1, abs=0.04)
 
 
+def test_split_gives_one_for_absent_causes_when_assets_move_together():
+    """A common factor makes one month's volatility noisy, which once leaked into two of the causes."""
+    rng = np.random.default_rng(8)
+    n = 252 + 21 * 500
+    x = 0.01 * (rng.normal(size=(n, 15)) + 1.5 * rng.normal(size=(n, 1)))
+    f = gap.factors(gap.split(frame(x), shuffles=20))
+    for k in ("large moves", "changing relationships", "changing volatility"):
+        assert f[k] == pytest.approx(1, abs=0.04)
+
+
 def test_split_sees_changing_volatility():
     rng = np.random.default_rng(2)
     n = 252 + 21 * 300
     level = np.repeat(np.exp(rng.normal(0, 0.5, n // 63 + 1)), 63)[:n]
     f = gap.factors(gap.split(frame(rng.normal(size=(n, 20)) * 0.01 * level[:, None]), shuffles=20))
     assert f["changing volatility"] > 1.1  # the case without changes stays within 0.04 of 1
-    assert f["changing relationships"] == pytest.approx(1, abs=0.12)
+    assert f["changing relationships"] == pytest.approx(1, abs=0.05)
 
 
 def test_estimators_are_unbiased_in_size_and_beat_sample_when_they_should():
