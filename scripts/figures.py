@@ -28,7 +28,7 @@ def split():
     ax.set_xlim(1, 2.75)
     ax.grid(axis="y", visible=False)
     ax.set_xlabel("Realised variance ÷ forecast variance (1 = honest)")
-    ax.set_title("Estimation noise is about half of the shortfall")
+    ax.set_title("Estimation noise is the largest cause, but not the only one")
     fig.savefig(FIG / "split.png")
 
 
