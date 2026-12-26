@@ -1,6 +1,6 @@
 # Risk Gap
 
-A minimum-variance portfolio is built to have the lowest possible risk, and it comes with its own estimate of that risk. The estimate is too low. Over a century of US daily data, the true variance was **2.2 times** the forecast.
+A minimum-variance portfolio is built to have the lowest possible risk, and it comes with its own estimate of that risk. The estimate is too low. Over a century of US daily data, the true variance averaged **2.2 times** the forecast. In volatility, the more familiar measure, that is about 1.5 times.
 
 This project splits that gap into its causes and tests what closes it.
 
