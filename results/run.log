@@ -1,0 +1,115 @@
+data (26360, 49) 1926-07-01 2026-10-30
+   days  ratio_of_averages  rice_2026  average_ratio
+0    60              45.26      44.07          51.75
+1   120               3.88       3.77           4.39
+2   250               2.02       2.06           2.16
+3   500               1.63       1.63           1.77
+252 21 {'estimation noise': 1.505, 'large moves': 1.137, 'changing relationships': 1.171, 'changing volatility': 1.092, 'total': 2.189}
+126 21 {'estimation noise': 2.548, 'large moves': 1.173, 'changing relationships': 1.175, 'changing volatility': 1.1, 'total': 3.862}
+504 21 {'estimation noise': 1.212, 'large moves': 1.104, 'changing relationships': 1.181, 'changing volatility': 1.111, 'total': 1.756}
+1260 21 {'estimation noise': 1.077, 'large moves': 1.075, 'changing relationships': 1.199, 'changing volatility': 1.101, 'total': 1.529}
+252 5 {'estimation noise': 1.505, 'large moves': 1.133, 'changing relationships': 1.201, 'changing volatility': 0.996, 'total': 2.038}
+252 63 {'estimation noise': 1.504, 'large moves': 1.139, 'changing relationships': 1.205, 'changing volatility': 1.134, 'total': 2.343}
+      estimation noise  large moves  ...  total  industries
+1920              1.42         1.12  ...   2.60       40.00
+1930              1.44         1.16  ...   2.08       41.72
+1940              1.45         1.24  ...   2.08       42.42
+1950              1.46         1.17  ...   2.12       43.00
+1960              1.49         1.12  ...   2.32       45.51
+1970              1.54         1.10  ...   2.03       48.84
+1980              1.55         1.17  ...   2.32       49.00
+1990              1.55         1.09  ...   1.91       49.00
+2000              1.55         1.10  ...   2.14       49.00
+2010              1.55         1.08  ...   1.91       49.00
+2020              1.55         1.16  ...   3.21       49.00
+
+[11 rows x 6 columns]
+          era               estimator                 forecast  honesty   low  high  months
+0   1927-2026                  Sample                    as is     2.18  1.97  2.44    1183
+1   1927-2026                  Sample  corrected with the past     1.00  0.91  1.13    1183
+2   1927-2026        Linear shrinkage                    as is     1.74  1.57  1.98    1183
+3   1927-2026        Linear shrinkage  corrected with the past     1.06  0.96  1.21    1183
+4   1927-2026     Nonlinear shrinkage                    as is     1.76  1.58  2.00    1183
+5   1927-2026     Nonlinear shrinkage  corrected with the past     1.02  0.92  1.17    1183
+6   1927-2026     Eigenvalue clipping                    as is     2.38  2.08  2.76    1183
+7   1927-2026     Eigenvalue clipping  corrected with the past     1.19  1.04  1.36    1183
+8   1927-2026  Exponentially weighted                    as is     2.56  2.32  2.88    1183
+9   1927-2026  Exponentially weighted  corrected with the past     1.02  0.92  1.15    1183
+10  2001-2026                  Sample                    as is     2.43  1.80  3.27     249
+11  2001-2026                  Sample  corrected with the past     1.15  0.85  1.56     249
+12  2001-2026        Linear shrinkage                    as is     2.10  1.54  2.88     249
+13  2001-2026        Linear shrinkage  corrected with the past     1.13  0.82  1.57     249
+14  2001-2026     Nonlinear shrinkage                    as is     2.12  1.54  2.92     249
+15  2001-2026     Nonlinear shrinkage  corrected with the past     1.16  0.83  1.61     249
+16  2001-2026     Eigenvalue clipping                    as is     3.57  2.48  4.98     249
+17  2001-2026     Eigenvalue clipping  corrected with the past     1.20  0.80  1.72     249
+18  2001-2026  Exponentially weighted                    as is     2.88  2.12  4.02     249
+19  2001-2026  Exponentially weighted  corrected with the past     1.16  0.85  1.62     249
+          era               estimator  cost  volatility  honesty  turnover  gross
+0   1927-2026                  Sample   0.0       0.098    2.189     0.944  3.270
+1   1927-2026        Linear shrinkage   0.0       0.096    1.749     0.686  2.773
+2   1927-2026     Nonlinear shrinkage   0.0       0.095    1.774     0.692  2.744
+3   1927-2026     Eigenvalue clipping   0.0       0.103    2.364     0.371  2.428
+4   1927-2026  Exponentially weighted   0.0       0.100    2.560     1.411  3.456
+5   1927-2026            Equal weight   0.0       0.171      NaN     0.034  1.000
+6   1927-2026                  Sample   1.0       0.101    2.189     0.944  3.270
+7   1927-2026        Linear shrinkage   1.0       0.098    1.749     0.686  2.773
+8   1927-2026     Nonlinear shrinkage   1.0       0.097    1.774     0.692  2.744
+9   1927-2026     Eigenvalue clipping   1.0       0.103    2.364     0.371  2.428
+10  1927-2026  Exponentially weighted   1.0       0.106    2.560     1.411  3.456
+11  1927-2026            Equal weight   1.0       0.171      NaN     0.034  1.000
+12  1927-2026                  Sample   2.0       0.109    2.189     0.944  3.270
+13  1927-2026        Linear shrinkage   2.0       0.102    1.749     0.686  2.773
+14  1927-2026     Nonlinear shrinkage   2.0       0.102    1.774     0.692  2.744
+15  1927-2026     Eigenvalue clipping   2.0       0.105    2.364     0.371  2.428
+16  1927-2026  Exponentially weighted   2.0       0.121    2.560     1.411  3.456
+17  1927-2026            Equal weight   2.0       0.171      NaN     0.034  1.000
+18  2001-2026                  Sample   0.0       0.126    2.308     1.357  4.174
+19  2001-2026        Linear shrinkage   0.0       0.123    2.009     0.980  3.393
+20  2001-2026     Nonlinear shrinkage   0.0       0.122    2.006     0.936  3.299
+21  2001-2026     Eigenvalue clipping   0.0       0.141    3.221     0.593  2.804
+22  2001-2026  Exponentially weighted   0.0       0.129    2.745     2.046  4.485
+23  2001-2026            Equal weight   0.0       0.194      NaN     0.035  1.000
+24  2001-2026                  Sample   1.0       0.126    2.308     1.357  4.174
+25  2001-2026        Linear shrinkage   1.0       0.123    2.009     0.980  3.393
+26  2001-2026     Nonlinear shrinkage   1.0       0.122    2.006     0.936  3.299
+27  2001-2026     Eigenvalue clipping   1.0       0.141    3.221     0.593  2.804
+28  2001-2026  Exponentially weighted   1.0       0.129    2.745     2.046  4.485
+29  2001-2026            Equal weight   1.0       0.194      NaN     0.035  1.000
+30  2001-2026                  Sample   2.0       0.126    2.308     1.357  4.174
+31  2001-2026        Linear shrinkage   2.0       0.123    2.009     0.980  3.393
+32  2001-2026     Nonlinear shrinkage   2.0       0.122    2.006     0.936  3.299
+33  2001-2026     Eigenvalue clipping   2.0       0.141    3.221     0.593  2.804
+34  2001-2026  Exponentially weighted   2.0       0.129    2.745     2.046  4.485
+35  2001-2026            Equal weight   2.0       0.194      NaN     0.035  1.000
+          era               estimator  cost  variance_vs_sample     low    high       p
+0   1927-2026        Linear shrinkage   0.0              0.9610  0.9443  0.9780  0.0005
+1   1927-2026        Linear shrinkage   1.0              0.9395  0.9225  0.9567  0.0005
+2   1927-2026        Linear shrinkage   2.0              0.8877  0.8687  0.9071  0.0005
+3   1927-2026     Nonlinear shrinkage   0.0              0.9493  0.9384  0.9603  0.0005
+4   1927-2026     Nonlinear shrinkage   1.0              0.9301  0.9187  0.9417  0.0005
+5   1927-2026     Nonlinear shrinkage   2.0              0.8830  0.8689  0.8975  0.0005
+6   1927-2026     Eigenvalue clipping   0.0              1.0987  1.0172  1.1868  0.0235
+7   1927-2026     Eigenvalue clipping   1.0              1.0485  0.9679  1.1360  0.1934
+8   1927-2026     Eigenvalue clipping   2.0              0.9281  0.8534  1.0093  0.0730
+9   1927-2026  Exponentially weighted   0.0              1.0356  1.0123  1.0594  0.0025
+10  1927-2026  Exponentially weighted   1.0              1.0966  1.0710  1.1228  0.0005
+11  1927-2026  Exponentially weighted   2.0              1.2407  1.2021  1.2806  0.0005
+12  1927-2026            Equal weight   0.0              3.0427  2.8052  3.3002  0.0005
+13  1927-2026            Equal weight   1.0              2.8710  2.6510  3.1092  0.0005
+14  1927-2026            Equal weight   2.0              2.4746  2.2899  2.6741  0.0005
+15  2001-2026        Linear shrinkage   0.0              0.9497  0.8804  1.0244  0.1234
+16  2001-2026        Linear shrinkage   1.0              0.9497  0.8791  1.0260  0.1289
+17  2001-2026        Linear shrinkage   2.0              0.9494  0.8773  1.0274  0.1329
+18  2001-2026     Nonlinear shrinkage   0.0              0.9428  0.9036  0.9838  0.0135
+19  2001-2026     Nonlinear shrinkage   1.0              0.9425  0.9029  0.9838  0.0130
+20  2001-2026     Nonlinear shrinkage   2.0              0.9418  0.9021  0.9833  0.0120
+21  2001-2026     Eigenvalue clipping   0.0              1.2482  1.1005  1.4156  0.0045
+22  2001-2026     Eigenvalue clipping   1.0              1.2476  1.0986  1.4168  0.0045
+23  2001-2026     Eigenvalue clipping   2.0              1.2462  1.0970  1.4158  0.0045
+24  2001-2026  Exponentially weighted   0.0              1.0487  1.0060  1.0931  0.0225
+25  2001-2026  Exponentially weighted   1.0              1.0492  1.0077  1.0925  0.0215
+26  2001-2026  Exponentially weighted   2.0              1.0508  1.0099  1.0934  0.0145
+27  2001-2026            Equal weight   0.0              2.3821  2.1245  2.6710  0.0005
+28  2001-2026            Equal weight   1.0              2.3833  2.1256  2.6724  0.0005
+29  2001-2026            Equal weight   2.0              2.3826  2.1249  2.6716  0.0005
