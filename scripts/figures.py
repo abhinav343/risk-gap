@@ -74,7 +74,29 @@ def honesty():
     fig.savefig(FIG / "honesty.png")
 
 
+def reactive():
+    d = pd.read_csv(RES / "react_thirds.csv").query("estimator == 'Sample' and half_life == 42")
+    order = ["calm", "middle", "wild"]
+    fig, ax = plt.subplots(figsize=(8, 3.2))
+    for k, (m, c, label) in enumerate((("Average past gap", AQUA, "Old: same correction in every market"),
+                                       ("Learned belief", BLUE, "New: also reacts to current volatility"))):
+        t = d[d.method == m].set_index("third").loc[order]
+        y = np.arange(3) + (k - 0.5) * 0.3
+        ax.errorbar(t.honesty, y, xerr=[t.honesty - t.low, t.high - t.honesty], fmt="o", ms=8, color=c, elinewidth=2, label=label)
+        for a, b in zip(t.honesty, y):
+            ax.annotate(f"{a:.2f}", (a, b), (0, 7), textcoords="offset points", ha="center", fontsize=9)
+    ax.axvline(1, color=INK, lw=1)
+    ax.text(1.01, 2.52, "honest", color=INK2, fontsize=9)
+    ax.set_yticks(range(3), ["After calm months", "In between", "After wild months"], color=INK)
+    ax.set_ylim(2.65, -0.6)
+    ax.grid(axis="y", visible=False)
+    ax.set_xlabel("Realised variance ÷ corrected forecast, with 95% range")
+    ax.legend(loc="upper center", bbox_to_anchor=(0.45, -0.2), ncol=2)
+    ax.set_title("One fixed correction is too high after calm and too low after wild months")
+    fig.savefig(FIG / "reactive.png")
+
+
 if __name__ == "__main__":
     FIG.mkdir(exist_ok=True)
     style.use()
-    split(), history(), honesty()
+    split(), history(), honesty(), reactive()

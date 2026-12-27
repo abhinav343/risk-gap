@@ -71,4 +71,9 @@ No change to the portfolio weights, no trading strategy, no claim about returns.
 
 ## Changes made after seeing results
 
-None yet.
+Recorded 27 December 2026. The method, the main comparison and its settings did not change.
+
+1. **The expectation about `b` was wrong.** It came out at 1.00 (0.71 to 1.28), so full belief, not partial. The other two held: the largest gain is in calm months (average loss down 0.059, against 0.038 in wild months and up 0.016 in between), and February 2020 was missed.
+2. **The ranges for calm, middle and wild months** first treated months as independent. They now use the same 12-month blocks as everything else. They barely moved.
+3. **Added after the main result:** the 95% range of `b` over all months, and a check that the main result does not depend on the block length (6, 24 and 60 months also give ranges below 0).
+4. A 21-day half-life scored better than the planned 42 days (0.289 against 0.302). The planned one stays the headline, because choosing the best after looking would flatter it. With 168 days the range just includes 0 (-0.035 to 0.001).
