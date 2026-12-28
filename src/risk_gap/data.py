@@ -1,12 +1,13 @@
 import hashlib
 import io
 import json
-import urllib.request
 import zipfile
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
+
+from .fetch import fetch
 
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "data"
@@ -19,7 +20,7 @@ def load() -> pd.DataFrame:
     DATA.mkdir(exist_ok=True)
     f = DATA / NAME
     if not f.exists():
-        urllib.request.urlretrieve(URL, f)
+        fetch(URL, f)
     raw = f.read_bytes()
     with zipfile.ZipFile(io.BytesIO(raw)) as z:
         text = z.read(z.namelist()[0]).decode("latin-1")
